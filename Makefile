@@ -48,7 +48,7 @@ ubuntu: test
 .PHONY: capms
 capms: test ubuntu
 	KUBE_VERSION=1.37.3 \
-	KUBE_APT_BRANCH=v1.32 \
+	KUBE_APT_BRANCH=v1.37 \
 	SEMVER_MAJOR_MINOR=1.37.3 \
 	docker buildx bake --no-cache ubuntu-capms
 	OS_NAME=capms-ubuntu OUTPUT_FOLDER="" SEMVER_MAJOR_MINOR=1.37.3 ./test.sh

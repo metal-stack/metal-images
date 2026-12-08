@@ -160,7 +160,7 @@ jobs:
           set: _common.output+=type=registry
         env:
           KUBE_VERSION: 1.37.3
-          KUBE_APT_BRANCH: v1.32
+          KUBE_APT_BRANCH: v1.37
           OS_NAME: capms-ubuntu
           SEMVER_MAJOR_MINOR: 1.37.3
           SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
