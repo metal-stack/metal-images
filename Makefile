@@ -53,6 +53,13 @@ capms: test ubuntu
 	docker buildx bake --no-cache ubuntu-capms
 	OS_NAME=capms-ubuntu OUTPUT_FOLDER="" SEMVER_MAJOR_MINOR=1.37.3 ./test.sh
 
+.PHONY: capms-debian
+capms-debian: debian
+	KUBE_VERSION=1.37.3 \
+	KUBE_APT_BRANCH=v1.37 \
+	SEMVER_MAJOR_MINOR=1.37.3 \
+	docker buildx bake --no-cache debian-capms
+
 .PHONY: firewall
 firewall: test
 	mkdir -p "images/firewall/3.0-ubuntu"

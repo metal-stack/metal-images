@@ -211,6 +211,40 @@ jobs:
           SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
         if: ${{ matrix.os.name == 'debian' }}
 
+      # experimental: debian based capms image, not yet covered by the VM tests (test.sh)
+      - name: Prepare build environment
+        shell: bash
+        run: ./prepare.sh capms-debian
+        env:
+          SEMVER_MAJOR_MINOR: 1.37.3
+        if: ${{ matrix.os.name == 'debian' }}
+
+      - name: Build docker image for capms-debian
+        uses: docker/bake-action@v7
+        with:
+          source: .
+          files: ./docker-bake.hcl
+          targets: debian-capms
+          no-cache: true
+          set: _common.output+=type=registry
+        env:
+          KUBE_VERSION: 1.37.3
+          KUBE_APT_BRANCH: v1.37
+          OS_NAME: capms-debian
+          SEMVER_MAJOR_MINOR: 1.37.3
+          SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
+        if: ${{ matrix.os.name == 'debian' }}
+
+      - name: Export docker image for capms-debian
+        run: |
+          ./export.sh
+        env:
+          IMG_PKG_COMMAND: dpkg -l
+          OS_NAME: capms-debian
+          SEMVER_MAJOR_MINOR: 1.37.3
+          SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
+        if: ${{ matrix.os.name == 'debian' }}
+
       - name: Create GCS destination
         run: |
           [ "${GITHUB_EVENT_NAME}" == 'pull_request' ] && echo "GCS_DEST=gs://$GCS_BUCKET/metal-os/pull_requests/" >> $GITHUB_ENV || true
