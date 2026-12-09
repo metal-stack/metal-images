@@ -147,7 +147,7 @@ jobs:
         shell: bash
         run: ./prepare.sh capms-ubuntu
         env:
-          SEMVER_MAJOR_MINOR: 1.32.9
+          SEMVER_MAJOR_MINOR: 1.37.3
         if: ${{ matrix.os.name == 'ubuntu' }}
 
       - name: Build docker image for capms
@@ -159,10 +159,10 @@ jobs:
           no-cache: true
           set: _common.output+=type=registry
         env:
-          KUBE_VERSION: 1.32.9
-          KUBE_APT_BRANCH: v1.32
+          KUBE_VERSION: 1.37.3
+          KUBE_APT_BRANCH: v1.37
           OS_NAME: capms-ubuntu
-          SEMVER_MAJOR_MINOR: 1.32.9
+          SEMVER_MAJOR_MINOR: 1.37.3
           SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
         if: ${{ matrix.os.name == 'ubuntu' }}
 
@@ -173,7 +173,7 @@ jobs:
         env:
           IMG_PKG_COMMAND: dpkg -l
           OS_NAME: capms-ubuntu
-          SEMVER_MAJOR_MINOR: 1.32.9
+          SEMVER_MAJOR_MINOR: 1.37.3
           SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
         if: ${{ matrix.os.name == 'ubuntu' }}
 
@@ -208,6 +208,40 @@ jobs:
           IMG_PKG_COMMAND: dpkg -l
           OS_NAME: debian-nvidia
           SEMVER_MAJOR_MINOR: ${{ matrix.os.version }}
+          SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
+        if: ${{ matrix.os.name == 'debian' }}
+
+      # experimental: debian based capms image, not yet covered by the VM tests (test.sh)
+      - name: Prepare build environment
+        shell: bash
+        run: ./prepare.sh capms-debian
+        env:
+          SEMVER_MAJOR_MINOR: 1.37.3
+        if: ${{ matrix.os.name == 'debian' }}
+
+      - name: Build docker image for capms-debian
+        uses: docker/bake-action@v7
+        with:
+          source: .
+          files: ./docker-bake.hcl
+          targets: debian-capms
+          no-cache: true
+          set: _common.output+=type=registry
+        env:
+          KUBE_VERSION: 1.37.3
+          KUBE_APT_BRANCH: v1.37
+          OS_NAME: capms-debian
+          SEMVER_MAJOR_MINOR: 1.37.3
+          SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
+        if: ${{ matrix.os.name == 'debian' }}
+
+      - name: Export docker image for capms-debian
+        run: |
+          ./export.sh
+        env:
+          IMG_PKG_COMMAND: dpkg -l
+          OS_NAME: capms-debian
+          SEMVER_MAJOR_MINOR: 1.37.3
           SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
         if: ${{ matrix.os.name == 'debian' }}
 
