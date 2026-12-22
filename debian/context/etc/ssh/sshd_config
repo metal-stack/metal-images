@@ -84,7 +84,8 @@ PermitUserEnvironment no
 
 # CIS 5.2.16 - Ensure SSH Idle Timeout Interval is configured
 ClientAliveInterval 300
-ClientAliveCountMax 0
+# 0 disables the termination of unresponsive sessions since OpenSSH 8.2
+ClientAliveCountMax 3
 #UseDNS no
 #PidFile /var/run/sshd.pid
 

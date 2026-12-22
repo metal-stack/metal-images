@@ -1,0 +1,3 @@
+# Checks which do not fail the test: <check> # <reason>
+# The reason is part of the CIS benchmark report.
+1.9_install_updates # the result depends on the time of the test, frr is pinned to a fixed version

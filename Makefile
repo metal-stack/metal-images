@@ -33,6 +33,7 @@ debian: test
 	mkdir -p "images/debian/13"
 	OS_NAME=debian OUTPUT_FOLDER="" SEMVER_MAJOR_MINOR=13 docker buildx bake --no-cache debian
 	OS_NAME=debian OUTPUT_FOLDER="" CIS_VERSION=v4.1-4 SEMVER_MAJOR_MINOR=13 ./test.sh
+	OS_NAME=debian OUTPUT_FOLDER="" SEMVER_MAJOR_MINOR=13 ./report.sh
 
 .PHONY: nvidia
 nvidia:

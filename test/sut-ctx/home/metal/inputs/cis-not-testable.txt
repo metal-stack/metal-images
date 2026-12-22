@@ -1,0 +1,11 @@
+# Checks which cannot be evaluated in the test VM: <check> # <reason>
+# Only for results which depend on something that does not exist before the installation of a machine.
+# A deviation which is known and accepted belongs to cis-disabled.txt.
+1.1.[2345]_*  # /tmp is mounted according to the filesystem layout of the deployment
+1.1.[789]_*   # /var/tmp is mounted according to the filesystem layout of the deployment
+1.1.10_*      # /var/tmp is mounted according to the filesystem layout of the deployment
+1.1.11*       # /var/log is mounted according to the filesystem layout of the deployment
+1.5.1_*       # the bootloader configuration is created during the installation
+1.7.1.2_*     # the bootloader configuration is created during the installation
+1.7.1.[34]_*  # apparmor is not active in the test VM
+99.5.2.4_*    # ssh keys are added during the installation, the key in the test VM was created by the test
