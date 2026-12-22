@@ -4,6 +4,7 @@
 1.1.10_*      # /var/tmp will be added by metal-hammer
 1.1.11*       # mounted noexec,nosuid,nodev for /var/log will be added by metal-hammer
 1.1.17_*      # created by system - tmpfs on /dev/shm type tmpfs (rw,nosuid,nodev)
+1.1.1.5_*     # squashfs is probably needed by workloads, so the module stays available
 1.1.1.7_*     # VFAT filesystem is needed for UEFI boot, we disabled USB-drives instead
 1.1.[2345]_*  # tmpfs (rw,nosuid,nodev,noexec,...) is used on the nodes, but not in the test
 1.1.12*       # auditd is not part of the image, we recommend deployment as daemonset
