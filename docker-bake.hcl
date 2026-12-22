@@ -91,7 +91,7 @@ target "ubuntu" {
         FRR_VERSION_DETAIL ="10.7.1-0~ubuntu26.1"
         FRR_APT_CHANNEL ="resolute"
         # see https://kernel.ubuntu.com/mainline for available versions
-        UBUNTU_MAINLINE_KERNEL_VERSION = "v7.3.9"
+        UBUNTU_MAINLINE_KERNEL_VERSION = "v7.3.10"
         CONTAINERD_VERSION = "2.3.8"
     }
     tags = ["ghcr.io/metal-stack/ubuntu:${SEMVER_MAJOR_MINOR}${SEMVER_PATCH}"]
