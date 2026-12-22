@@ -42,6 +42,7 @@
 )
 #let passed = results.filter(c => c.passed)
 #let disabled = by-id(entries("DISABLED").map(check))
+#let not-testable = by-id(entries("NOTTESTABLE").map(check))
 #let adjusted = by-id(entries("ADJUSTED").map(check))
 #let nonblocking-reasons = entries("NONBLOCKING").map(check).map(c => (c.id, c.text)).to-dict()
 
@@ -60,7 +61,11 @@
 #assert(results.len() > 0, message: "audit result does not contain any executed check")
 #assert.eq(results.len(), count("RUN_CHECKS"), message: "number of executed checks does not match the summary")
 #assert.eq(passed.len(), count("PASSED_CHECKS"), message: "number of passed checks does not match the summary")
-#assert.eq(disabled.len(), available - results.len(), message: "number of disabled checks does not match the summary")
+#assert.eq(
+  disabled.len() + not-testable.len(),
+  available - results.len(),
+  message: "number of disabled and not testable checks does not match the summary",
+)
 
 #let green = rgb("#18794e")
 #let red = rgb("#b42318")
@@ -111,6 +116,7 @@
 
 #property-table((
   ("failed", [#blocking.len() blocking, #nonblocking.len() non-blocking]),
+  ("not testable", [#not-testable.len() of #available available checks, no result]),
   ("disabled", [#disabled.len() of #available available checks]),
   ("adjusted", [#adjusted.len() of the executed checks]),
 ))
@@ -124,7 +130,8 @@
 == Scope
 - The image was installed to a disk and booted as a virtual machine, the benchmark ran inside of this machine. The report covers the image, not the configuration of a deployed machine.
 - The virtual machine was booted with a test kernel. Checks for kernel modules refer to the kernel of the image, checks for kernel parameters to the test kernel.
-- Disabled checks were not executed. If the reason refers to a measure outside of the image, this report does not verify that measure.
+- Not testable means that a check has neither passed nor failed: the result depends on something that does not exist in the test environment. These checks have to be verified on a deployed machine.
+- Disabled checks were not executed on purpose, because of a known deviation or because they do not apply. If the reason refers to a measure outside of the image, this report does not verify that measure.
 - Most checks compare configuration files with an expected value. They do not test whether a measure is effective.
 - The benchmark does not officially support Debian 13 yet. The numbering refers to the CIS benchmark of an earlier Debian version.
 
@@ -136,6 +143,11 @@
 #if nonblocking.len() > 0 [
   == Failed checks which do not block the release (#nonblocking.len())
   #check-table("Reason and finding", nonblocking, c => [#nonblocking-reasons.at(c.id). \ Finding: #findings(c.text)])
+]
+
+#if not-testable.len() > 0 [
+  == Checks which are not testable in this environment (#not-testable.len())
+  #check-table("Reason", not-testable, c => c.text)
 ]
 
 #if adjusted.len() > 0 [

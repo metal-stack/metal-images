@@ -4,10 +4,11 @@
 # 00_create_disk.sh puts the benchmark to /opt/cis-hardening, nothing gets installed into the tested image.
 #
 # The result is written to cis-audit.log, which 02_run_tests_in_vm.sh copies from the disk of the VM.
-# It is the input for the report created by cmd/tools/cis-report. One entry per line:
+# It is the input for the report created by report.sh. One entry per line:
 #
 #   INFO <key>: <value>            metadata of the run
 #   DISABLED <check> <reason>      check is not executed, see cis-disabled.txt
+#   NOTTESTABLE <check> <reason>   check cannot be evaluated in the test VM, see cis-not-testable.txt
 #   ADJUSTED <check> <reason>      check runs with a changed expectation, see cis-adjusted.txt
 #   NONBLOCKING <check> <reason>   check does not fail the test, see cis-nonblocking.txt
 #   OK|KO <check> <messages>       result of a check
@@ -74,6 +75,11 @@ disable () {
   echo "DISABLED $1 $3" >> "${RESULT}"
 }
 
+not_testable () {
+  sed -i -E "s/^status=.+/status=disabled/" "etc/conf.d/$1.cfg"
+  echo "NOTTESTABLE $1 $3" >> "${RESULT}"
+}
+
 # shellcheck disable=SC2329
 adjust () {
   # the config is sourced by the check, so the last assignment wins
@@ -98,8 +104,15 @@ nonblocking () {
 
 hardening --create-config-files-only > /dev/null
 for_each_check cis-disabled.txt disable
+for_each_check cis-not-testable.txt not_testable
+# other architectures do not report x86 features, for example if the image is emulated.
+# On x86 the check is executed and fails if the feature is missing.
+grep -q '^flags' /proc/cpuinfo || not_testable 1.6.1_enable_nx_support "" "the test did not run on an x86 CPU"
 for_each_check cis-adjusted.txt adjust
 for_each_check cis-nonblocking.txt nonblocking
+
+duplicates="$(sed -n -E 's/^(DISABLED|NOTTESTABLE) ([^ ]+) .*/\2/p' "${RESULT}" | sort | uniq -d)"
+[ -z "${duplicates}" ] || { echo "disabled and not testable at the same time: ${duplicates//$'\n'/ }"; exit 2; }
 
 hardening --audit --batch | { grep -E '^(OK|KO|AUDIT_SUMMARY) ' || true; } >> "${RESULT}"
 echo "INFO finished: $(date -u +%FT%TZ)" >> "${RESULT}"

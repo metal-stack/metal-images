@@ -104,7 +104,8 @@ The result is stored next to the image as PDF report (`cis-report.pdf`) and as r
 
 Exceptions are configured in [`test/sut-ctx/home/metal/inputs`](./test/sut-ctx/home/metal/inputs). Every entry needs a reason, which is part of the report:
 
-- `cis-disabled.txt`: checks which are not executed
+- `cis-disabled.txt`: checks which are not executed, because they do not apply or the deviation is accepted
+- `cis-not-testable.txt`: checks which cannot be evaluated in the test VM and have to be verified on a deployed machine
 - `cis-adjusted.txt`: checks which run with a changed expectation
 - `cis-nonblocking.txt`: checks which are reported, but do not fail the build
 
