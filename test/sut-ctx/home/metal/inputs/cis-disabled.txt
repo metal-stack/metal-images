@@ -34,3 +34,5 @@
 99.5.2.4_*    # /root/.ssh/authorized_keys is created by the automated test and not present in the image
 99.5.2.6_*    # we use the more restrictive "PermitUserEnvironment no"
 99.99_*       # distribution check is disabled
+5.4.1.1_*     # ssh only accepts keys, an expired password of the metal user would also block the login with a key
+5.4.1.2_*     # the password of the metal user is only set once during the installation

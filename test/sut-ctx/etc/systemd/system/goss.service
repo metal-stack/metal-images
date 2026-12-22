@@ -1,5 +1,5 @@
 [Unit]
-Description=Run the goss tests of the metal-images test suite
+Description=Run the goss tests and the CIS benchmark of the metal-images test suite
 Wants=network-online.target
 # test the booted system, this also keeps multi-user.target from waiting for the tests
 After=network-online.target multi-user.target
@@ -16,6 +16,8 @@ ExecStartPre=-ip addr add 100.100.0.2/24 dev lan0
 ExecStartPre=-ip route add default via 100.100.0.1 dev lan0
 # 02_run_tests_in_vm.sh waits for the exit code on the console, the VM has no ssh access in all images
 ExecStart=/bin/sh -c './goss.sh "${MACHINE_TYPE}"; echo "GOSS_EXIT_CODE=$?"'
+# not a unit of its own, goss would complain about the pending job. The script prints CIS_EXIT_CODE
+ExecStart=/bin/sh -c 'test -z "${CIS_VERSION}" || ./cis-benchmark.sh'
 StandardOutput=journal+console
 StandardError=journal+console
 

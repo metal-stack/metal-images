@@ -53,7 +53,14 @@ wget -q "${GOSS_URL}"
 tar -xf goss_${GOSS_VERSION}_linux_x86_64.tar.gz goss
 mv goss "${ROOTFS}/usr/local/bin/goss"
 chmod 755 "${ROOTFS}/usr/local/bin/goss"
-printf 'OS_NAME=%s\nMACHINE_TYPE=%s\n' "${OS_NAME}" "${MACHINE_TYPE}" > "${ROOTFS}/etc/metal/test.env"
+printf 'OS_NAME=%s\nMACHINE_TYPE=%s\nCIS_VERSION=%s\n' "${OS_NAME}" "${MACHINE_TYPE}" "${CIS_VERSION}" > "${ROOTFS}/etc/metal/test.env"
+
+if [ -n "${CIS_VERSION}" ]; then
+  echo "Add CIS benchmark"
+  wget -qO debian-cis.tar.gz "https://github.com/ovh/debian-cis/archive/refs/tags/${CIS_VERSION}.tar.gz"
+  mkdir -p "${ROOTFS}/opt/cis-hardening"
+  tar -xzf debian-cis.tar.gz --strip-components=1 --no-same-owner -C "${ROOTFS}/opt/cis-hardening"
+fi
 
 echo "Run /os-installer in the chroot environment"
 docker create --name os-installer ghcr.io/metal-stack/os-installer:${OS_INSTALLER_VERSION}

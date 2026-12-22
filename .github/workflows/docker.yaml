@@ -103,7 +103,8 @@ jobs:
           ./test.sh
           ./export.sh
         env:
-          CIS_VERSION: v4.1-4
+          # the CIS benchmark only supports debian
+          CIS_VERSION: ${{ matrix.os.name == 'debian' && 'v4.1-4' || '' }}
           IMG_PKG_COMMAND: dpkg -l
           OS_NAME: ${{ matrix.os.name }}
           SEMVER_MAJOR_MINOR: ${{ matrix.os.version }}
