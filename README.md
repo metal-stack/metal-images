@@ -94,6 +94,20 @@ BUILDKIT_PROGRESS=plain make debian
 
 For integration testing the images are started as [cloud-hypervisor](https://www.cloudhypervisor.org) VMs and basic properties like interfaces to other metal-stack components, kernel parameters, internet accessibility, DNS resolution etc. are checked with [goss](https://github.com/aelsabbahy/goss) in a GitHub action workflow. Integration tests are also executed if you build an image locally.
 
+### CIS Benchmark
+
+The Debian image is checked with the [CIS benchmark scripts from OVH](https://github.com/ovh/debian-cis). They run in the same VM after the goss tests, a failed check also fails the build.
+
+The result is stored next to the image as PDF report (`cis-report.pdf`) and as raw data (`cis-audit.log`), for example:
+
+`https://images.metal-stack.io/metal-os/stable/debian/13/cis-report.pdf`
+
+Exceptions are configured in [`test/sut-ctx/home/metal/inputs`](./test/sut-ctx/home/metal/inputs). Every entry needs a reason, which is part of the report:
+
+- `cis-disabled.txt`: checks which are not executed
+- `cis-adjusted.txt`: checks which run with a changed expectation
+- `cis-nonblocking.txt`: checks which are reported, but do not fail the build
+
 ### Debugging Image Provisioning
 
 In some cases it may be necessary to manually figure out the commands for provisioning a machine image. To do this in a real server environment, it is possible to hook into the metal-hammer through the machine's serial console.
