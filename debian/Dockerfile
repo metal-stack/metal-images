@@ -151,6 +151,8 @@ RUN chmod 600 /etc/ssh/sshd_config \
  && chmod 440 /etc/sudoers /etc/sudoers.d/* \
  && chown root:root /etc/sudoers /etc/sudoers.d/* \
 # CIS 4.2.3 - set default permission on logfiles
+# sudo creates its logfile with 600, but keeps the permissions of an existing one
+ && touch /var/log/sudo.log \
  && chmod -R 640 /var/log \
  && chown -R root:root /var/log
 
