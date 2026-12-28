@@ -54,6 +54,20 @@ For other branches, the URL pattern is as follows:
 
 These URLs can be used to define an image at the `metal-api`.
 
+### OCI images
+
+In addition to the tarballs on `images.metal-stack.io`, every built image is published as an OCI artifact to the GitHub Container Registry. This allows the `metal-hammer` to pull an image directly from a registry using an `oci://` URL, for example:
+
+`oci://ghcr.io/metal-stack/os/ubuntu:26.04-stable`
+
+The artifact contains the same lz4 compressed tarball as the image store, as a single layer with media type `application/vnd.metal-stack.os-image.tar.lz4`. The tag is built from `<os>/<major.minor><patch>` like the image store directories. Artifacts are pushed for pull request builds as well, using the tag suffix `-${branch}`:
+
+`oci://ghcr.io/metal-stack/os/ubuntu:26.04-${branch}`
+
+When a release is published, the stable artifact is additionally tagged as `<major.minor>` and `latest`, so `oci://ghcr.io/metal-stack/os/ubuntu:26.04` refers to the latest release.
+
+See the [metal-hammer documentation](https://github.com/metal-stack/metal-hammer#os-images) for details on how these artifacts are consumed.
+
 ## Local development and integration testing
 
 Please also refer to our section [Build Your Own Images](https://metal-stack.io/docs/operating-systems#building-your-own-images) in our documentation to check for the contract an OS image is expected to fulfill.
@@ -64,6 +78,7 @@ Before you can start developing changes for metal-images or even introduce new o
 - **golang**
 - **kvm**: hypervisor used for integration tests
 - **lz4**: to compress tarballs
+- **oras**: to push images as OCI artifacts (only required when publishing)
 - enable docker's [**containerd image store**](https://docs.docker.com/engine/storage/containerd/#enable-containerd-image-store-on-docker-engine)
 - **[cloud-hypervisor](https://github.com/cloud-hypervisor/cloud-hypervisor)**: virtual machine monitor running on top of KVM to spin up MicroVMs for integration tests
 
