@@ -20,8 +20,7 @@ TAR=../images${OUTPUT_FOLDER}/${OS_NAME}/${SEMVER_MAJOR_MINOR}/img.tar
 DISK=disk.raw
 SIZE=4G
 ROOTFS=./rootfs
-# TODO use the next release as soon as https://github.com/metal-stack/os-installer/pull/20 is released
-OS_INSTALLER_VERSION=pr-20
+OS_INSTALLER_VERSION=v0.3.6
 
 echo "Extract tar file for a disk image"
 truncate -s "$SIZE" "$DISK"
