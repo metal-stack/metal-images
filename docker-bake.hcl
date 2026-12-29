@@ -24,11 +24,28 @@ target "_common_args" {
     }
 }
 
+# ignition is built in its own target because the base images are built without cache.
+# The cache is written by the master build, without it ignition is just compiled.
+target "ignition-debian" {
+    inherits = ["_common_args"]
+    dockerfile = "./debian/Dockerfile"
+    target = "ignition"
+    cache-from = ["type=registry,ref=ghcr.io/metal-stack/metal-images-cache:ignition-debian"]
+}
+
+target "ignition-almalinux" {
+    inherits = ["_common_args"]
+    dockerfile = "./almalinux/Dockerfile"
+    target = "ignition"
+    cache-from = ["type=registry,ref=ghcr.io/metal-stack/metal-images-cache:ignition-almalinux"]
+}
+
 target "almalinux" {
     inherits = ["_common", "_common_args"]
     dockerfile = "./almalinux/Dockerfile"
     contexts = {
         ctx = "./almalinux/context"
+        ignition = "target:ignition-almalinux"
     }
     args = {
         BASE_OS_VERSION = 10
@@ -43,6 +60,7 @@ target "debian" {
     contexts = {
         cloudinit = "./debian/cloud-init"
         ctx = "./debian/context"
+        ignition = "target:ignition-debian"
     }
     args = {
         BASE_OS_NAME = "debian"
@@ -83,6 +101,7 @@ target "ubuntu" {
     contexts = {
         cloudinit = "./debian/cloud-init"
         ctx = "./debian/context"
+        ignition = "target:ignition-debian"
     }
     args = {
         BASE_OS_NAME = "ubuntu"

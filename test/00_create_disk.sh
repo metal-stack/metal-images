@@ -20,7 +20,7 @@ TAR=../images${OUTPUT_FOLDER}/${OS_NAME}/${SEMVER_MAJOR_MINOR}/img.tar
 DISK=disk.raw
 SIZE=4G
 ROOTFS=./rootfs
-OS_INSTALLER_VERSION=v0.3.4
+OS_INSTALLER_VERSION=v0.3.6
 
 echo "Extract tar file for a disk image"
 truncate -s "$SIZE" "$DISK"

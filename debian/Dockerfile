@@ -17,6 +17,10 @@ RUN set -ex \
  && bash /tmp/build \
  && strip bin/amd64/ignition
 
+# contains only the binaries, so that a cached build does not need to pull the whole builder stage
+FROM scratch AS ignition
+COPY --from=ignition-builder /work/ignition/bin/amd64/ignition* /
+
 FROM ${BASE_OS_NAME}:${BASE_OS_VERSION}
 # Beware, ARGs for ENV variables except FROM line must be below FROM
 
@@ -36,7 +40,7 @@ ENV DEBCONF_NONINTERACTIVE_SEEN="true" \
     UBUNTU_MAINLINE_KERNEL_VERSION=${UBUNTU_MAINLINE_KERNEL_VERSION}
 
 COPY --from=ctx etc/initramfs-tools/conf.d/ /etc/initramfs-tools/conf.d/
-COPY --from=ignition-builder /work/ignition/bin/amd64/ignition* /usr/local/bin/
+COPY --from=ignition /ignition* /usr/local/bin/
 COPY --from=ctx kernel-installation.sh /
 
 RUN set -ex \
