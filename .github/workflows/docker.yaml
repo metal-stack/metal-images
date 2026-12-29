@@ -103,11 +103,33 @@ jobs:
           ./test.sh
           ./export.sh
         env:
-          CIS_VERSION: v4.1-4
+          # the CIS benchmark only supports debian
+          CIS_VERSION: ${{ matrix.os.name == 'debian' && 'v4.1-4' || '' }}
           IMG_PKG_COMMAND: dpkg -l
           OS_NAME: ${{ matrix.os.name }}
           SEMVER_MAJOR_MINOR: ${{ matrix.os.version }}
           SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
+
+      # also needed if the benchmark failed, but there is no result if the build or the start of the VM failed
+      - name: Create CIS benchmark report
+        id: cis-report
+        run: ./report.sh
+        env:
+          OS_NAME: ${{ matrix.os.name }}
+          SEMVER_MAJOR_MINOR: ${{ matrix.os.version }}
+          SEMVER_PATCH: ${{ env.SEMVER_PATCH }}
+        if: ${{ !cancelled() && hashFiles('images/**/cis-audit.log') != '' }}
+
+      # artifacts expire, the report is permanently stored next to the released image
+      - name: Upload CIS benchmark report
+        uses: actions/upload-artifact@v7
+        with:
+          name: cis-report-${{ matrix.os.name }}-${{ matrix.os.version }}
+          path: |
+            images/**/cis-report.pdf
+            images/**/cis-audit.log
+          if-no-files-found: error
+        if: ${{ !cancelled() && steps.cis-report.outcome == 'success' }}
 
       - name: Prepare build environment
         shell: bash

@@ -41,7 +41,7 @@ mount --bind /dev "${ROOTFS}/dev"
 
 echo "Add sut-ctx"
 rm -f "${ROOTFS}/etc/systemd/system/getty.target.wants/getty@tty1.service"
-cp -rf sut-ctx/* "${ROOTFS}/"
+cp -rf sut-ctx/etc "${ROOTFS}/"
 mv "${ROOTFS}/etc/metal/${MACHINE_TYPE}.yaml" "${ROOTFS}/etc/metal/install.yaml"
 mv "${ROOTFS}/etc/metal/userdata-${MACHINE_TYPE}.json" "${ROOTFS}/etc/metal/userdata"
 if [ "${MACHINE_TYPE}" == "firewall" ]; then
@@ -51,9 +51,16 @@ else
 fi
 wget -q "${GOSS_URL}"
 tar -xf goss_${GOSS_VERSION}_linux_x86_64.tar.gz goss
-mv goss "${ROOTFS}/usr/local/bin/goss"
-chmod 755 "${ROOTFS}/usr/local/bin/goss"
-printf 'OS_NAME=%s\nMACHINE_TYPE=%s\n' "${OS_NAME}" "${MACHINE_TYPE}" > "${ROOTFS}/etc/metal/test.env"
+# do not keep the owner of the archive, it does not exist in the image
+install -o root -g root -m 755 goss "${ROOTFS}/usr/local/bin/goss"
+printf 'OS_NAME=%s\nMACHINE_TYPE=%s\nCIS_VERSION=%s\n' "${OS_NAME}" "${MACHINE_TYPE}" "${CIS_VERSION}" > "${ROOTFS}/etc/metal/test.env"
+
+if [ -n "${CIS_VERSION}" ]; then
+  echo "Add CIS benchmark"
+  wget -qO debian-cis.tar.gz "https://github.com/ovh/debian-cis/archive/refs/tags/${CIS_VERSION}.tar.gz"
+  mkdir -p "${ROOTFS}/opt/cis-hardening"
+  tar -xzf debian-cis.tar.gz --strip-components=1 --no-same-owner -C "${ROOTFS}/opt/cis-hardening"
+fi
 
 echo "Run /os-installer in the chroot environment"
 docker create --name os-installer ghcr.io/metal-stack/os-installer:${OS_INSTALLER_VERSION}
@@ -62,6 +69,9 @@ docker rm os-installer
 # the image sets umask 077 for login shells (CIS 5.4.4); os-installer needs a normal
 # umask, otherwise e.g. systemd-networkd cannot read the generated .network files
 chroot ${ROOTFS} /bin/bash -lc "umask 022; PATH=/sbin:$PATH MACHINE_TYPE='${MACHINE_TYPE}' INSTALL_FROM_CI=true /os-installer"
+
+# copied after the user was created, otherwise the home directory would belong to root
+cp -rf sut-ctx/home "${ROOTFS}/"
 
 # enabled after the installation, os-installer runs systemctl preset-all on almalinux which removes it again;
 # systemctl is not available in the chroot of every image

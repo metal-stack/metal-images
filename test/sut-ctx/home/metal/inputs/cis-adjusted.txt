@@ -1,0 +1,5 @@
+# Checks which run with a changed expectation: <check> <setting> # <reason>
+# The reason is part of the CIS benchmark report.
+5.2.15_ssh_cry_kex OPTIONS="KexAlgorithms=diffie-hellman-group-exchange-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256" # we only allow a subset of the recommended key exchange algorithms
+5.2.16_sshd_idle_timeout OPTIONS="ClientAliveInterval=300 ClientAliveCountMax=3" # since OpenSSH 8.2 ClientAliveCountMax 0 disables the termination of unresponsive sessions
+6.1.13_find_suid_files EXCEPTIONS="$EXCEPTIONS /usr/lib/dbus-1.0/dbus-daemon-launch-helper" # part of the debian package dbus-daemon, only executable by the group messagebus

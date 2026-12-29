@@ -36,6 +36,10 @@ ENV DEBCONF_NONINTERACTIVE_SEEN="true" \
     UBUNTU_MAINLINE_KERNEL_VERSION=${UBUNTU_MAINLINE_KERNEL_VERSION}
 
 COPY --from=ctx etc/initramfs-tools/conf.d/ /etc/initramfs-tools/conf.d/
+# the initramfs is created together with the kernel installation. Without these files it would load
+# blocked modules and USB devices which are connected during boot would not be locked
+COPY --from=ctx etc/modprobe.d/ /etc/modprobe.d/
+COPY --from=ctx etc/udev/rules.d/ /etc/udev/rules.d/
 COPY --from=ignition-builder /work/ignition/bin/amd64/ignition* /usr/local/bin/
 COPY --from=ctx kernel-installation.sh /
 
@@ -151,6 +155,8 @@ RUN chmod 600 /etc/ssh/sshd_config \
  && chmod 440 /etc/sudoers /etc/sudoers.d/* \
  && chown root:root /etc/sudoers /etc/sudoers.d/* \
 # CIS 4.2.3 - set default permission on logfiles
+# sudo creates its logfile with 600, but keeps the permissions of an existing one
+ && touch /var/log/sudo.log \
  && chmod -R 640 /var/log \
  && chown -R root:root /var/log
 

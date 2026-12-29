@@ -9,6 +9,13 @@ The actual directory layout should look like:
 <imagesdir>/<os>/<major.minor>/packages.txt
 ```
 
+Debian images additionally contain the result of the [CIS benchmark](./README.md#cis-benchmark):
+
+```bash
+<imagesdir>/<os>/<major.minor>/cis-report.pdf
+<imagesdir>/<os>/<major.minor>/cis-audit.log
+```
+
 Where `<imagesdir>` is `stable` for the master branch, `<patch>` for releases and `pull_requests/<pr-number>-<branch-name>` for pull requests.
 
 `<os>` is the name of the os in use, some images like `firewall` are derived from another os image (in this case the `ubuntu` image).
