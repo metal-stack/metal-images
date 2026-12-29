@@ -12,6 +12,10 @@ RUN set -ex \
  && make \
  && strip bin/amd64/ignition
 
+# contains only the binaries, so that a cached build does not need to pull the whole builder stage
+FROM scratch AS ignition
+COPY --from=ignition-builder /work/ignition/bin/amd64/ignition* /
+
 FROM almalinux:${BASE_OS_VERSION}
 # Beware, ARGs for ENV variables except FROM line must be below FROM
 
@@ -19,7 +23,7 @@ ARG GOLLDPD_VERSION
 ARG FRR_VERSION
 
 COPY --from=ctx etc/initramfs-tools/conf.d/ /etc/initramfs-tools/conf.d/
-COPY --from=ignition-builder /work/ignition/bin/amd64/ignition* /usr/local/bin/
+COPY --from=ignition /ignition* /usr/local/bin/
 
 RUN set -ex \
  # with an empty /etc/machine-id nothing will be installed in /boot
