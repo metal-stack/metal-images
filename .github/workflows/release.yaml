@@ -10,6 +10,19 @@ jobs:
   copy:
     name: Copy image tarballs from latest stable to release
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DISTRO_VERSIONS: |
+        [
+          "ubuntu/26.04",
+          "capms-ubuntu/1.32.9",
+          "firewall/3.0-ubuntu",
+          "debian/13",
+          "debian-nvidia/13",
+          "almalinux/10"
+        ]
 
     steps:
       - name: Checkout
@@ -28,15 +41,26 @@ jobs:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REF_NAME: ${{ github.ref_name }}
-          DISTRO_VERSIONS: |
-            [
-              "ubuntu/26.04",
-              "capms-ubuntu/1.32.9",
-              "firewall/3.0-ubuntu",
-              "debian/13",
-              "debian-nvidia/13",
-              "almalinux/10"
-            ]
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: metal-stack
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up oras
+        uses: oras-project/setup-oras@v2
+
+      - name: Tag OCI images for release
+        run: |
+          set -euo pipefail
+          while IFS= read -r distro; do
+            os="${distro%/*}"
+            version="${distro#*/}"
+            # the release artifacts are promoted from the stable tag of the master build
+            oras tag "ghcr.io/metal-stack/os/${os}:${version}-stable" "${version}" latest
+          done < <(echo "${DISTRO_VERSIONS}" | jq -r '.[]')
 
       - name: Update release body
         id: update_release

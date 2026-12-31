@@ -38,6 +38,7 @@ type artifact struct {
 	image       string
 	dockerImage string
 	dockerTags  []string
+	ociImage    string
 	url         string
 	checksumURL string
 	packagesURL string
@@ -144,6 +145,8 @@ func run() error {
 				a.dockerImage = fmt.Sprintf("%s/%s:%s-stable", ghcrPrefix, operatingSystem, version)
 				a.os = operatingSystem
 				a.version = version
+				// the release pipeline promotes the stable OCI artifact to the clean version tag
+				a.ociImage = fmt.Sprintf("oci://%s/os/%s:%s", ghcrPrefix, operatingSystem, version)
 
 				a.dockerTags = []string{
 					strings.TrimSuffix(a.dockerImage, "-stable"),
@@ -402,7 +405,7 @@ func printDownloadsMarkdown(artifacts []*artifact) error {
 		switch data.(type) {
 		case []*artifact:
 			var (
-				header = []string{"IMAGE", "URL", "CHECKSUM", "PACKAGES"}
+				header = []string{"IMAGE", "URL", "CHECKSUM", "PACKAGES", "OCI IMAGE"}
 				rows   [][]string
 			)
 
@@ -410,8 +413,9 @@ func printDownloadsMarkdown(artifacts []*artifact) error {
 				url := fmt.Sprintf("[%s](%s)", path.Base(a.url), a.url)
 				checksum := fmt.Sprintf("[%s](%s)", path.Base(a.checksumURL), a.checksumURL)
 				packages := fmt.Sprintf("[%s](%s)", path.Base(a.packagesURL), a.packagesURL)
+				ociImage := fmt.Sprintf("[%s](%s)", strings.TrimPrefix(a.ociImage, "oci://"), a.ociImage)
 
-				rows = append(rows, []string{a.image, url, checksum, packages})
+				rows = append(rows, []string{a.image, url, checksum, packages, ociImage})
 			}
 
 			return header, rows, nil
@@ -454,6 +458,8 @@ func logRunOutput(a *artifact, isFirst bool) {
 
 		log.Printf("and %s\n", contentFormat.Render(t))
 	}
+	log.Println()
+	log.Printf("oci image: %s\n", contentFormat.Render(a.ociImage))
 	log.Println()
 	log.Printf("copy gcs data from: %s\n", a.gcsSrcPrefix)
 	log.Printf("to: %s\n", contentFormat.Render(a.gcsDestPrefix))

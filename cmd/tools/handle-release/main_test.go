@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -343,6 +344,29 @@ func Test_CopyGcsObjects(t *testing.T) {
 		err = rc.Close()
 		require.NoError(t, err)
 	})
+}
+
+func Test_PrintDownloadsMarkdown(t *testing.T) {
+	fn := filepath.Join(t.TempDir(), "downloads.md")
+	t.Setenv(filenameKey, fn)
+
+	artifacts := []*artifact{
+		{
+			image:       "metal-os/stable/ubuntu/26.04",
+			url:         "https://images.metal-stack.io/metal-os/1.0.0/ubuntu/26.04/img.tar.lz4",
+			checksumURL: "https://images.metal-stack.io/metal-os/1.0.0/ubuntu/26.04/img.tar.lz4.md5",
+			packagesURL: "https://images.metal-stack.io/metal-os/1.0.0/ubuntu/26.04/packages.txt",
+			ociImage:    "oci://ghcr.io/metal-stack/os/ubuntu:26.04",
+		},
+	}
+
+	err := printDownloadsMarkdown(artifacts)
+	require.NoError(t, err)
+
+	content, err := os.ReadFile(fn)
+	require.NoError(t, err)
+	require.Contains(t, string(content), "OCI IMAGE")
+	require.Contains(t, string(content), "oci://ghcr.io/metal-stack/os/ubuntu:26.04")
 }
 
 // HELPER FUNCTIONS

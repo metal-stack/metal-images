@@ -17,6 +17,16 @@ Where `<imagesdir>` is `stable` for the master branch, `<patch>` for releases an
 
 `<patch>` must follow the semantic version requirements for `patch`, we defined that patch is always in the form of "YYYYMMDD` for example 20191018.
 
+## OCI artifacts
+
+In addition to the tarball layout above, every image is published as an OCI artifact in the GitHub Container Registry. This is the same `img.tar.lz4` tarball stored as a single layer with media type `application/vnd.metal-stack.os-image.tar.lz4`:
+
+```bash
+ghcr.io/metal-stack/os/<os>:<major.minor><patch>
+```
+
+The patch is `-stable` for the master branch, `-<branch-name>` for pull requests and `-YYYYMMDD` for releases. When a release is published, the stable artifact is additionally tagged as `<major.minor>` and `latest`, mirroring the docker images. The artifact can be pulled directly by the `metal-hammer` using an `oci://` url, e.g. `oci://ghcr.io/metal-stack/os/ubuntu:26.04`.
+
 To specify the image for machine creation the full qualified image must be in the form of:
 `<os-major.minor.patch>`, e.g. `ubuntu-19.10.20191018`.
 
